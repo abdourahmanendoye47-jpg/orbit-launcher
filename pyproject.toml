@@ -1,0 +1,8 @@
+[project]
+name = "orbit-launcher"
+version = "1.0.0.dev0"
+description = "A standalone circular Linux launcher"
+requires-python = ">=3.11"
+
+[project.scripts]
+orbit-launcher = "orbit.main:main"

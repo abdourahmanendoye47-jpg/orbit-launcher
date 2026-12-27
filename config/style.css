@@ -1,0 +1,158 @@
+/* =========================================================
+   ORBIT LAUNCHER 1.0 — CYBER BLUE
+   Values between @ORBIT_*@ are supplied by orbit/ui/theme.py
+   ========================================================= */
+
+window.orbit-window,
+window.orbit-window.background,
+.orbit-stack,
+.orbit-stack.background,
+window.orbit-window > stack,
+.orbit-home,
+.orbit-home.background {
+    background: none;
+    background-color: rgba(0, 0, 0, 0);
+    background-image: none;
+    border: none;
+    outline: none;
+    box-shadow: none;
+    color: @ORBIT_TEXT@;
+}
+
+label.orbit-eyebrow {
+    color: @ORBIT_ACCENT@;
+    font-size: 11px;
+    letter-spacing: 3px;
+}
+
+label.orbit-muted {
+    color: @ORBIT_MUTED@;
+    font-size: 12px;
+}
+
+.orbit-hub {
+    background-color: @ORBIT_PANEL@;
+    border: 2px solid @ORBIT_ACCENT@;
+    border-radius: 999px;
+    box-shadow:
+        0 0 10px @ORBIT_ACCENT_GLOW@,
+        0 0 28px @ORBIT_ACCENT_SOFT@;
+}
+
+label.orbit-hub-symbol {
+    color: @ORBIT_ACCENT_SECONDARY@;
+    font-size: 44px;
+}
+
+label.orbit-hub-title {
+    color: @ORBIT_TEXT@;
+    font-size: 10px;
+    letter-spacing: 2px;
+}
+
+button.orbit-node {
+    color: @ORBIT_TEXT@;
+    background-color: @ORBIT_BACKGROUND_DARK@;
+    border: 1px solid @ORBIT_ACCENT_DARK@;
+    border-radius: 20px;
+    font-size: 15px;
+    font-weight: 600;
+    padding: 12px;
+    box-shadow: 0 0 8px @ORBIT_ACCENT_SOFT@;
+}
+
+button.orbit-child-node {
+    color: @ORBIT_TEXT@;
+    background-color: @ORBIT_PANEL@;
+    border: 1px solid @ORBIT_BORDER@;
+    border-radius: 14px;
+    font-size: 11px;
+    font-weight: 600;
+    padding: 6px;
+    box-shadow: 0 0 6px @ORBIT_ACCENT_FAINT@;
+}
+
+button.orbit-node:hover,
+button.orbit-child-node:hover,
+button.orbit-power-action:hover {
+    background-color: @ORBIT_HOVER@;
+    border-color: @ORBIT_ACCENT@;
+}
+
+.orbit-page { background-color: @ORBIT_BACKGROUND@; }
+label.orbit-page-title {
+    color: @ORBIT_TEXT@;
+    font-size: 30px;
+    font-weight: 700;
+}
+
+button.orbit-back {
+    color: @ORBIT_ACCENT_SECONDARY@;
+    background-color: @ORBIT_BACKGROUND_DARK@;
+    border: 1px solid @ORBIT_BORDER@;
+    border-radius: 12px;
+    padding: 10px 14px;
+}
+
+button.orbit-back:hover {
+    background-color: @ORBIT_HOVER@;
+    border-color: @ORBIT_ACCENT@;
+}
+
+entry {
+    color: @ORBIT_TEXT@;
+    background-color: @ORBIT_BACKGROUND_DARK@;
+    border: 1px solid @ORBIT_BORDER@;
+    border-radius: 12px;
+    padding: 10px;
+}
+
+entry:focus {
+    border-color: @ORBIT_ACCENT@;
+    box-shadow: 0 0 8px @ORBIT_ACCENT_SOFT@;
+}
+
+.orbit-info-card {
+    background-color: @ORBIT_PANEL@;
+    border: 1px solid @ORBIT_BORDER@;
+    border-radius: 16px;
+    padding: 18px;
+}
+
+button.orbit-power-action {
+    color: @ORBIT_TEXT@;
+    background-color: @ORBIT_BACKGROUND_DARK@;
+    border: 1px solid @ORBIT_BORDER@;
+    border-radius: 12px;
+    padding: 14px;
+    font-size: 14px;
+    font-weight: 600;
+}
+
+button.orbit-power-danger:hover {
+    border-color: @ORBIT_DANGER@;
+    box-shadow: 0 0 10px @ORBIT_DANGER_SOFT@;
+}
+
+listbox { background-color: transparent; }
+listbox row {
+    color: @ORBIT_TEXT@;
+    background-color: transparent;
+    border-radius: 10px;
+}
+
+listbox row:hover,
+listbox row:selected {
+    background-color: @ORBIT_HOVER@;
+}
+
+label.orbit-file-name {
+    color: @ORBIT_TEXT@;
+    font-size: 14px;
+    font-weight: 600;
+}
+
+label.orbit-file-path {
+    color: @ORBIT_MUTED@;
+    font-size: 11px;
+}

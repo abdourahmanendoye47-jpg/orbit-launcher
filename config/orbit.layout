@@ -1,0 +1,21 @@
+# Orbit spatial layout configuration.
+# engine: radial | orbit | tree | compact
+
+[layout]
+engine = "radial"
+anchor = "center"
+margin = 60
+radius = 185
+start_angle = -90
+angular_velocity = 24.0
+
+tree_direction = "right"
+tree_indent = 165
+tree_gap = 104
+tree_child_indent = 135
+tree_child_gap = 52
+
+# Hold CTRL on the hub to collapse submenu nodes onto the hub.
+compact_enabled = true
+compact_modifier = "CTRL"
+compact_behavior = "hub"
