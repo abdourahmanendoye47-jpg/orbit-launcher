@@ -1,4 +1,4 @@
-# Orbit Launcher 1.1.1-dev
+# Orbit Launcher 1.1.1-dev (bêta version)
 
 Orbit is a standalone, spatial Linux launcher built with Python and GTK4.
 
