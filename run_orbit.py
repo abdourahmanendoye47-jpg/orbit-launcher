@@ -42,15 +42,22 @@ def preload_layer_shell() -> None:
 
 def main() -> int:
     config_path = resolve_config_path(sys.argv[1:])
-    from orbit.core.renderer import bootstrap_renderer
-
     preload_layer_shell()
-    bootstrap_renderer(config_path, sys.argv[1:])
 
-    # orbit.main already understands a single config-path argument. Strip
-    # renderer-only switches so they cannot be mistaken for the config path.
-    clean_argv = [sys.argv[0], str(config_path)]
-    sys.argv[:] = clean_argv
+    # Put the config path first so orbit.main can resolve it, but preserve
+    # renderer/verbose switches for the renderer bootstrap.
+    preserved = []
+    i = 1
+    while i < len(sys.argv):
+        arg = sys.argv[i]
+        if arg == "--renderer" and i + 1 < len(sys.argv):
+            preserved.extend((arg, sys.argv[i + 1]))
+            i += 2
+            continue
+        if arg.startswith("--renderer=") or arg in {"--verbose", "-v"}:
+            preserved.append(arg)
+        i += 1
+    sys.argv[:] = [sys.argv[0], str(config_path), *preserved]
 
     from orbit.main import main as orbit_main
     return orbit_main()

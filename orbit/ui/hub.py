@@ -30,12 +30,16 @@ class HubView:
         self.targets = {menu.key: 0.0 for menu in config.menus}
         self.pre_compact_targets = dict(self.targets)
         self.compact = False
+        self.hub.remove_css_class("orbit-hub-compact")
         self.menu_buttons: dict[str, Gtk.Button] = {}
         self.child_buttons: dict[str, list[Gtk.Button]] = {}
         self.leave_ids: dict[str, int] = {}
         self.tick_id = 0
         self.last_frame = None
         self.orbit_running = self.layout.engine == "orbit"
+        self.animation_seconds = layout.animation_seconds
+        self.leave_delay_ms = layout.leave_delay_ms
+        self.child_stagger = layout.child_stagger
 
         self.canvas = Gtk.Fixed()
         self.canvas.add_css_class("orbit-home")
@@ -82,9 +86,17 @@ class HubView:
 
     def _watch_hover(self, widget, key):
         motion = Gtk.EventControllerMotion()
-        motion.connect("enter", lambda *_: self.set_target(key, 1.0))
-        motion.connect("leave", lambda *_: self.delay_collapse(key))
+        motion.connect("enter", lambda *_: self._on_hover_enter(widget, key))
+        motion.connect("leave", lambda *_: self._on_hover_leave(widget, key))
         widget.add_controller(motion)
+
+    def _on_hover_enter(self, widget, key):
+        widget.add_css_class("orbit-node-active")
+        self.set_target(key, 1.0)
+
+    def _on_hover_leave(self, widget, key):
+        widget.remove_css_class("orbit-node-active")
+        self.delay_collapse(key)
 
     def _add_menu(self, menu):
         button = Gtk.Button(label=menu.label)
@@ -142,7 +154,7 @@ class HubView:
     def delay_collapse(self, key):
         if key in self.leave_ids:
             GLib.source_remove(self.leave_ids[key])
-        self.leave_ids[key] = GLib.timeout_add(self.LEAVE_DELAY_MS, self._collapse, key)
+        self.leave_ids[key] = GLib.timeout_add(self.leave_delay_ms, self._collapse, key)
 
     def _collapse(self, key):
         self.leave_ids.pop(key, None)
@@ -159,11 +171,13 @@ class HubView:
         if active:
             self.pre_compact_targets = dict(self.targets)
             self.compact = True
+            self.hub.add_css_class("orbit-hub-compact")
             for key in self.targets:
                 self.targets[key] = 0.0
             self.start_tick()
         else:
             self.compact = False
+            self.hub.remove_css_class("orbit-hub-compact")
             self.targets = dict(self.pre_compact_targets)
             self.start_tick()
 
@@ -190,7 +204,7 @@ class HubView:
         now = clock.get_frame_time()
         elapsed = 0.0 if self.last_frame is None else (now - self.last_frame) / 1_000_000
         self.last_frame = now
-        step = min(1.0, elapsed / self.ANIMATION_SECONDS) if elapsed else 0.1
+        step = min(1.0, elapsed / self.animation_seconds) if elapsed else 0.1
         busy = False
 
         if self.orbit_running and elapsed:
@@ -224,6 +238,9 @@ class HubView:
         total = len(children)
 
         for index, child in enumerate(children):
+            delay = self.child_stagger * index
+            child_input = max(0.0, min(1.0, (progress - delay) / max(0.001, 1.0 - delay)))
+            child_progress = ease_out_cubic(child_input)
             cx, cy = self.layout.child_center(
                 menu,
                 menu_index,
@@ -235,54 +252,71 @@ class HubView:
                 self.NODE_H,
                 self.CHILD_W,
                 self.CHILD_H,
-                progress,
+                child_progress,
                 compact,
             )
-            child.set_opacity(progress)
-            child.set_can_target(progress > 0.3 and not compact)
-            child.set_can_focus(progress > 0.3 and not compact)
+            child.set_opacity(child_progress)
+            interactive = child_progress > 0.3 and not compact
+            child.set_can_target(interactive)
+            child.set_can_focus(interactive)
             self.canvas.move(child, cx - self.CHILD_W / 2, cy - self.CHILD_H / 2)
 
     def draw(self, _area, cr, _width, _height):
         center_x, center_y = self.layout.hub_center(self.HUB_SIZE)
-        r, g, b = hex_to_rgb(self.theme.connector)
-        cr.set_line_width(self.theme.connector_width)
-        cr.set_source_rgba(r / 255, g / 255, b / 255, self.theme.connector_opacity)
 
-        for index, menu in enumerate(self.config.menus):
+        # Main connectors: soft glow pass followed by a crisp pass.
+        r, g, b = hex_to_rgb(self.theme.connector)
+        cr.set_line_cap(1)
+        cr.set_line_width(self.theme.connector_width * 3.2)
+        cr.set_source_rgba(r / 255, g / 255, b / 255, self.theme.connector_opacity * 0.16)
+        for menu in self.config.menus:
             x, y = self._menu_center(menu)
             cr.move_to(center_x, center_y)
             cr.line_to(x, y)
         cr.stroke()
 
+        cr.set_line_width(self.theme.connector_width)
+        cr.set_source_rgba(r / 255, g / 255, b / 255, self.theme.connector_opacity)
+        for menu in self.config.menus:
+            x, y = self._menu_center(menu)
+            cr.move_to(center_x, center_y)
+            cr.line_to(x, y)
+        cr.stroke()
+
+        # Animated child connectors. Each child follows the same stagger as the widgets.
+        r, g, b = hex_to_rgb(self.theme.child_connector)
         for index, menu in enumerate(self.config.menus):
             amount = ease_out_cubic(self.values[menu.key])
             if amount <= 0:
                 continue
             menu_cx, menu_cy = self._menu_center(menu)
-            r, g, b = hex_to_rgb(self.theme.child_connector)
-            cr.set_line_width(self.theme.child_connector_width)
-            cr.set_source_rgba(
-                r / 255,
-                g / 255,
-                b / 255,
-                self.theme.child_connector_opacity * amount,
-            )
-            for child_index in range(len(menu.submenus)):
+            child_count = len(menu.submenus)
+
+            for child_index in range(child_count):
+                delay = self.child_stagger * child_index
+                child_input = max(0.0, min(1.0, (amount - delay) / max(0.001, 1.0 - delay)))
+                child_amount = ease_out_cubic(child_input)
+                if child_amount <= 0:
+                    continue
                 ex, ey = self.layout.child_center(
-                    menu,
-                    index,
-                    len(self.config.menus),
-                    child_index,
-                    len(menu.submenus),
-                    self.HUB_SIZE,
-                    self.NODE_W,
-                    self.NODE_H,
-                    self.CHILD_W,
-                    self.CHILD_H,
-                    amount,
-                    self.compact,
+                    menu, index, len(self.config.menus), child_index, child_count,
+                    self.HUB_SIZE, self.NODE_W, self.NODE_H, self.CHILD_W, self.CHILD_H,
+                    child_amount, self.compact,
                 )
+
+                cr.set_line_width(self.theme.child_connector_width * 2.8)
+                cr.set_source_rgba(r / 255, g / 255, b / 255, self.theme.child_connector_opacity * 0.12 * child_amount)
                 cr.move_to(menu_cx, menu_cy)
                 cr.line_to(ex, ey)
-            cr.stroke()
+                cr.stroke()
+
+                cr.set_line_width(self.theme.child_connector_width)
+                cr.set_source_rgba(r / 255, g / 255, b / 255, self.theme.child_connector_opacity * child_amount)
+                cr.move_to(menu_cx, menu_cy)
+                cr.line_to(ex, ey)
+                cr.stroke()
+
+                # Small energized node at the end of each active branch.
+                cr.set_source_rgba(r / 255, g / 255, b / 255, 0.9 * child_amount)
+                cr.arc(ex, ey, 2.8 + 1.2 * child_amount, 0, math.tau)
+                cr.fill()

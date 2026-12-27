@@ -31,12 +31,20 @@ label.orbit-muted {
 }
 
 .orbit-hub {
+    transition: 150ms ease;
     background-color: @ORBIT_PANEL@;
     border: 2px solid @ORBIT_ACCENT@;
     border-radius: 999px;
     box-shadow:
         0 0 10px @ORBIT_ACCENT_GLOW@,
         0 0 28px @ORBIT_ACCENT_SOFT@;
+}
+
+.orbit-hub-compact {
+    border-color: @ORBIT_ACCENT_SECONDARY@;
+    box-shadow:
+        0 0 12px @ORBIT_ACCENT_GLOW@,
+        0 0 34px @ORBIT_ACCENT_SOFT@;
 }
 
 label.orbit-hub-symbol {
@@ -58,7 +66,7 @@ button.orbit-node {
     font-size: 15px;
     font-weight: 600;
     padding: 12px;
-    box-shadow: 0 0 8px @ORBIT_ACCENT_SOFT@;
+    box-shadow: 0 0 8px @ORBIT_ACCENT_SOFT@, 0 0 16px @ORBIT_ACCENT_FAINT@;
 }
 
 button.orbit-child-node {
@@ -73,6 +81,7 @@ button.orbit-child-node {
 }
 
 button.orbit-node:hover,
+button.orbit-node.orbit-node-active,
 button.orbit-child-node:hover,
 button.orbit-power-action:hover {
     background-color: @ORBIT_HOVER@;

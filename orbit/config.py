@@ -183,4 +183,7 @@ def load_layout_config(path: Path) -> LayoutConfig:
         compact_enabled=bool(raw.get("compact_enabled", True)),
         compact_modifier=str(raw.get("compact_modifier", "CTRL")).upper(),
         compact_behavior=str(raw.get("compact_behavior", "hub")).lower(),
+        animation_seconds=number("animation_seconds", 0.26, 0.08),
+        leave_delay_ms=int(number("leave_delay_ms", 120, 0.0)),
+        child_stagger=number("child_stagger", 0.08, 0.0),
     )

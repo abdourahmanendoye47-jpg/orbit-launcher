@@ -19,3 +19,8 @@ tree_child_gap = 52
 compact_enabled = true
 compact_modifier = "CTRL"
 compact_behavior = "hub"
+
+# Animation polish.
+animation_seconds = 0.26
+leave_delay_ms = 120
+child_stagger = 0.08

@@ -23,6 +23,9 @@ class LayoutConfig:
     compact_enabled: bool = True
     compact_modifier: str = "CTRL"
     compact_behavior: str = "hub"
+    animation_seconds: float = 0.26
+    leave_delay_ms: int = 120
+    child_stagger: float = 0.08
 
     def normalized_engine(self) -> str:
         return self.engine if self.engine in VALID_LAYOUTS else "radial"
